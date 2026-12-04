@@ -1,0 +1,13 @@
+#cloud-config
+hostname: ${hostname}
+users:
+  - name: ${admin_user}
+    ssh_authorized_keys:
+%{ for key in ssh_keys ~}
+      - ${key}
+%{ endfor ~}
+runcmd:
+%{ if enable_ntp ~}
+  - systemctl enable --now chrony
+%{ endif ~}
+  - echo "${hostname} is ready" > /etc/motd
